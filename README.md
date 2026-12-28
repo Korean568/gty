@@ -1,10 +1,10 @@
-# 가람 타운 이야기 (GTY)
+# GTY
 
 바닷가 도시 가람시를 자유롭게 돌아다니는 3D 오픈월드 게임입니다. (Three.js)
 배달 기사 한누리가 되어 사라진 시장 간판을 되찾으세요.
 
 ## 실행
-바로 하기: https://korean568.github.io/garam-town/
+바로 하기: https://korean568.github.io/gty/
 
 내려받아서 할 때는 `index.html`을 크롬이나 엣지로 엽니다. 설치도 인터넷도 필요 없습니다.
 

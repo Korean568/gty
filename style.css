@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(-
 section{position:fixed;inset:0;padding:6vh 7vw;overflow:auto}
 #title{background:linear-gradient(90deg,#20343cf2 0,#20343cb3 38%,#20343c00 72%);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .tag{margin:0 0 14px;background:var(--sun);color:var(--ink);font-weight:900;font-size:20px;padding:3px 13px;border-radius:7px}
-h1{margin:0;font-size:clamp(46px,8vw,98px);line-height:1.06;font-weight:900}h2{margin:0 0 10px;font-size:38px;font-weight:900}
+h1{margin:0 0 10px;font-size:clamp(80px,15vw,180px);line-height:1;font-weight:900;letter-spacing:.02em}h2{margin:0 0 10px;font-size:38px;font-weight:900}
 .sub{font-size:19px;line-height:1.55;margin:18px 0 26px;max-width:26em}
 button{font:inherit;font-weight:800;font-size:19px;background:var(--rose);color:var(--ink);border:0;border-radius:11px;padding:13px 30px;cursor:pointer}button:hover{background:#ff86a0}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 button.quiet{background:none;color:var(--paper);font-size:15px;text-decoration:underline}
@@ -50,7 +50,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:32px 0 0;font
 #mapbox{background:#20343cf2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2vh}#bigmap{height:min(84vh,92vw);aspect-ratio:1;border-radius:14px}#mapbox p{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}#mapbox p b{width:14px;height:14px;border-radius:50%;margin-left:12px}#mapbox button{font-size:15px;padding:7px 15px;margin-left:16px}
 #touch{display:none;margin:0 0 18px;background:#a93a22;padding:10px 16px;border-radius:9px;font-weight:700}
 @media(hover:none) and (pointer:coarse){#touch{display:block}}
-@media(max-height:760px){#title{padding-block:2vh}h1{font-size:clamp(40px,11vh,76px)}.sub{margin:10px 0 14px;font-size:17px}dl{margin-top:16px;gap:3px 16px;font-size:15px}.tag{margin-bottom:8px;font-size:17px}#title button{padding:10px 26px}}
+@media(max-height:760px){#title{padding-block:2vh}h1{font-size:clamp(64px,20vh,140px)}.sub{margin:10px 0 14px;font-size:17px}dl{margin-top:16px;gap:3px 16px;font-size:15px}.tag{margin-bottom:8px;font-size:17px}#title button{padding:10px 26px}}
 @media(max-width:1180px){#talk{bottom:250px;width:min(620px,86vw)}#goalbox{font-size:15px;max-width:40vw}#banner b{font-size:38px}}
 @keyframes pop{from{transform:translateX(-14px);opacity:0}}@keyframes gain{0%{opacity:0;transform:translateY(6px)}15%,70%{opacity:1;transform:none}100%{opacity:0}}@keyframes toast{0%{opacity:0;transform:translateX(-12px)}8%,85%{opacity:1;transform:none}100%{opacity:0}}@keyframes blink{50%{opacity:.4}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}.toast{animation:none}}
