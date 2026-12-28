@@ -8,7 +8,7 @@
     const n = T.bike ? 1 : T.L > 7 ? 4 : 3, r = T.bike ? .55 : T.W / 2; c.circ = []; for (let i = 0; i < n; i++) c.circ.push(n === 1 ? 0 : lerp(-T.L / 2 + r, T.L / 2 - r, i / (n - 1))); c.cr = r; c.I = T.m * (T.L * T.L + T.W * T.W) / 12;
     G.cars.push(c); return c;
   };
-  G.removeCar = c => { const i = G.cars.indexOf(c); if (i >= 0) G.cars.splice(i, 1); c.gone = true; };
+  G.removeCar = c => { const i = G.cars.indexOf(c); if (i >= 0) G.cars.splice(i, 1); c.gone = true; if (c.spot) { c.spot.used = false; c.spot = null; } };
   const maxCurv = (c, f) => c.T.c0 / (1 + f * f / 75);
   G.fwd = c => c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h);
   G.speed = c => Math.hypot(c.vx, c.vz);
@@ -104,13 +104,18 @@
     for (const p of G.peds) if (Math.abs(p.x - c.x) + Math.abs(p.z - c.z) < 24 && !p.fall) chk(p.x, p.z, .5, .4); if (!G.player.car) chk(G.player.x, G.player.z, .5, .4); return g; };
   G.follow = (c, tx, tz) => { const dx = tx - c.x, dz = tz - c.z, a = angDiff(c.h, Math.atan2(dx, dz)), d = Math.max(2.5, Math.hypot(dx, dz)); c.steer = clamp((2 * Math.sin(clamp(a, -1.5, 1.5)) / d) / maxCurv(c, Math.abs(c.f || 0)), -1, 1); return a; };
   function drive(c, dt) {
-    if (c.hit > 0) { c.thr = 0; c.steer = 0; c.hand = true; return; } c.hand = false; if (c.path.length < 4) nextEdge(c);
+    if (c.hit > 0) { c.thr = 0; c.steer = 0; c.hand = true; return; } c.hand = false;
+    if (c.back > 0) { // 벽에 막혔을 때: 뒤로 뺀 다음 가까운 길로 다시 들어간다
+      c.back -= dt; c.thr = -1; c.steer = c.backS; if (c.back <= 0) { const n = G.nearNode(c.x, c.z); c.stopAt = null; G.setEdge(c, n, G.neighbors(...n).reduce((a, b) => dist2(c.x, c.z, G.X(b[0]), G.X(b[1])) < dist2(c.x, c.z, G.X(a[0]), G.X(a[1])) ? b : a), 13); } return;
+    }
+    if (c.path.length < 4) nextEdge(c);
     const s = Math.sin(c.h), k = Math.cos(c.h); while (c.path.length > 1) { const p = c.path[0], f = (p.x - c.x) * s + (p.z - c.z) * k; if (f < 2.2 || dist2(p.x, p.z, c.x, c.z) < 3) c.path.shift(); else break; }
     const p = c.path[0]; G.follow(c, p.x, p.z); let want = c.flee ? (c.fleeV || 24) : c.cruise; for (let i = 0; i < Math.min(3, c.path.length); i++) if (c.path[i].slow) want = Math.min(want, i ? 7.5 : 5.5);
     let gap = c.blocked > 5 ? 30 : G.gapAhead(c, 26); if (gap < 26) want = Math.min(want, Math.sqrt(Math.max(0, gap - 1.6) * 7));
     const st = c.lit || c.stopAt; // 신호: 지금 가고 있는 길 끝의 정지선
     for (const q of [c.prevStop, c.stopAt]) if (q && q.lit && !c.flee) { const r = (q.x - c.x) * q.d[0] + (q.z - c.z) * q.d[1] - c.T.L / 2, side = Math.abs((q.x - c.x) * q.d[1] - (q.z - c.z) * q.d[0]); if (r > -.8 && r < 30 && side < 2.5 && G.signal(q.d[0] ? 'x' : 'z', G.time) !== 'g' && !(G.signal(q.d[0] ? 'x' : 'z', G.time) === 'y' && r < 7)) want = Math.min(want, Math.sqrt(Math.max(0, r - .3) * 7)); } void st;
-    const f = c.f || 0; c.thr = clamp((want - f) * .6, -1, 1); if (want < .4 && f < .6) { c.thr = 0; c.vx *= .8; c.vz *= .8; } c.blocked = gap < 2.4 && f < .5 ? (c.blocked || 0) + dt : Math.max(0, (c.blocked || 0) - dt * 2);
+    const f = c.f || 0; if (want > 2.5 && Math.abs(f) < .6) { c.lost = (c.lost || 0) + dt; if (c.lost > 2.5 && !(c.backN > c.lost)) { c.back = 1.3; c.backS = -Math.sign(c.steer || 1); c.backN = c.lost + 2.5; } } else if (f > 3) { c.lost = Math.max(0, (c.lost || 0) - dt); if (!c.lost) c.backN = 0; }
+    c.thr = clamp((want - f) * .6, -1, 1); if (want < .4 && f < .6) { c.thr = 0; c.vx *= .8; c.vz *= .8; } c.blocked = gap < 2.4 && f < .5 ? (c.blocked || 0) + dt : Math.max(0, (c.blocked || 0) - dt * 2);
     if (c.blocked > 3 && Math.random() < dt * .3) G.sfx('horn', dist2(c.x, c.z, G.cam.x, G.cam.z), .5); if (c.flee > 0) c.flee -= dt; else c.flee = 0;
   }
   const _se = G.setEdge; G.setEdge = (c, A, B, t) => { c.prevStop = c.stopAt; _se(c, A, B, t); c.stopAt.d = c.dir; };
@@ -129,7 +134,7 @@
   // 플레이어 주변에만 차를 유지한다
   let tick = 0; G.population = dt => {
     tick -= dt; if (tick > 0) return; tick = .35; const P = G.player, q = G.opt.density; let n = 0;
-    for (const c of [...G.cars]) { if (c === P.car || c.keep) continue; const d = dist2(c.x, c.z, P.x, P.z); if (c.driver === 'ai') { n++; if (d > 190 || (c.blocked > 14 && d > 45) || (Math.abs(c.h) > 0 && c.lost > 5)) { G.removeCar(c); n--; } } else if (!c.driver && d > 200) { if (c.spot) c.spot.used = false; G.removeCar(c); } }
+    for (const c of [...G.cars]) { if (c === P.car || c.keep) continue; const d = dist2(c.x, c.z, P.x, P.z); if (c.driver === 'ai') { n++; if (d > 190 || (c.blocked > 14 && d > 45) || (Math.abs(c.h) > 0 && c.lost > 5)) { G.removeCar(c); n--; } } else if (!c.driver && d > 200) G.removeCar(c); }
     for (let k = 0; k < 3 && n < 28 * q; k++, n++) G.spawnTraffic(G.boot ? 20 : 95, 175);
     for (const s of G.parking) if (!s.used) { const d = dist2(s.x, s.z, P.x, P.z); if (d < 150 && (G.boot || d > 60)) { if (G.cars.some(c => dist2(c.x, c.z, s.x, s.z) < 6)) continue; s.used = true; const c = G.spawnCar(pick(['sedan', 'hatch', 'hatch', 'sport', 'truck', 'sedan', 'scooter']), s.x, s.z, s.h, { spot: s }); if (c.type === 'scooter') c.color = pick(COLORS); } }
   };

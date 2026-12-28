@@ -37,7 +37,7 @@
 
   // ---------- 주인공 ----------
   const P = G.player = { x: 0, y: .15, z: 0, h: 0, vx: 0, vz: 0, vy: 0, sp: 0, phase: 0, fall: 0, down: 0, hp: 100, tank: 30, shirt: '#f2c14e', sleeve: '#f2c14e', pants: '#33404d', skin: '#f0c39c', hair: '#2a211d', helmet: '#2fb8ac', bag: true, gun: true, car: null, me: true, stamina: 1 };
-  G.hurt = d => { if (G.over || G.invul > 0) return; P.hp -= d; P.hurtT = G.time; G.ui.flash('#e4572e'); if (P.hp <= 0) { P.hp = 0; G.faint(); } };
+  G.hurt = d => { if (G.over || G.talking || G.invul > 0) return; P.hp -= d; P.hurtT = G.time; G.ui.flash('#e4572e'); if (P.hp <= 0) { P.hp = 0; G.faint(); } };
   G.enterCar = c => {
     if (c.dead) return; if (c.driver === 'ai' || c.driver === 'ram') { const s = Math.sin(c.h), k = Math.cos(c.h), p = G.spawnPed(0, 1e9) || {}; Object.assign(p, c.rider || {}, { x: c.x + k * (c.T.W / 2 + 1), z: c.z - s * (c.T.W / 2 + 1), y: .1 }); G.scare(p, c.x, c.z); G.say(p, pick(['내 차 돌려줘요!', '도둑이야!', '거기 서요!', '아직 할부 남았는데!'])); G.crime(1, c.x, c.z); c.rider = null; }
     if (c.type === 'police') G.crime(1.5, c.x, c.z);

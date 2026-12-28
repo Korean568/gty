@@ -14,7 +14,8 @@
     } else W.heat = Math.max(0, W.heat - dt * .03);
     for (const c of cops) if (dist2(c.x, c.z, P.x, P.z) > 230) { if (c.officer) c.officer.dead = true; G.removeCar(c); }
     // 체포 게이지
-    let g = -.5; if (W.level > 0 && !G.over) { if (P.car) { if (G.speed(P.car) < 2.5) for (const c of cops) if (!c.stun && !c.dead && dist2(c.x, c.z, P.x, P.z) < 7) g = Math.max(g, .22); } else for (const o of G.peds) if (o.cop && !(o.fall > .2) && dist2(o.x, o.z, P.x, P.z) < 1.7 && Math.abs(o.y - P.y) < 1.5) g = Math.max(g, .75); }
+    let g = -.5; if (W.level > 0 && !G.over && !G.talking) { // 대화 중에는 움직일 수 없으니 붙잡지 않는다
+      if (P.car) { if (G.speed(P.car) < 2.5) for (const c of cops) if (!c.stun && !c.dead && dist2(c.x, c.z, P.x, P.z) < 7) g = Math.max(g, .22); } else for (const o of G.peds) if (o.cop && !(o.fall > .2) && dist2(o.x, o.z, P.x, P.z) < 1.7 && Math.abs(o.y - P.y) < 1.5) g = Math.max(g, .75); }
     W.grab = clamp(W.grab + g * dt, 0, 1); if (W.grab >= 1) { W.grab = 0; G.caught(); }
   };
   // 추격 운전: 보이면 바로 쫓고, 안 보이면 도로를 따라간다
