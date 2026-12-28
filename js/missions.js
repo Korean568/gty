@@ -62,7 +62,7 @@
   const FOOD = [side(3, 1, 3, -8, 26), side(5, 4, 1, -8, 26)];
   G.spots = () => [{ ...G.wash, k: '세', c: '#3ddbd0' }, ...FOOD.map(f => ({ ...f, k: '밥', c: '#ffa94d' }))]; let washCd = 0;
   G.stepMission = dt => {
-    const m = G.mission; washCd -= dt; G.prompt = null;
+    const m = G.mission; washCd -= dt; G.prompt = null; if (G.over) return; // 쓰러지거나 붙잡힌 동안에는 대화도 가게도 안 된다
     if (m) { const s = m.def.steps[m.step]; if (m.time > 0 && !G.talking) { m.time -= dt; if (m.time <= 0) return G.failMission('시간이 다 됐어요'); if (m.time < 10 && Math.floor(m.time) !== m.lt) { m.lt = Math.floor(m.time); G.sfx('tick', 0); } }
       for (const c of m.cars) if (c.dead && c.driver !== 'ram' && !/^r\d/.test(Object.keys(m).find(k => m[k] === c) || '')) return G.failMission('차가 망가졌어요'); if (m.bike && m.bike.dead) return G.failMission('스쿠터가 망가졌어요'); const bad = s.check && s.check(m); if (bad) return G.failMission(bad); const r = s.tick(m, dt); if (typeof r === 'string') return G.failMission(r); if (r) next(); }
     else { const i = G.save.done, d = G.MISSIONS[i]; if (d && P.car && dist2(P.x, P.z, d.at.x, d.at.z) < 9 && G.speed(P.car) < 4) G.prompt = `[E] 차에서 내려 ${WHO[d.who].name}와 이야기하세요`; if (d && dist2(P.x, P.z, d.at.x, d.at.z) < 3.4 && !P.car) { if (W.level) G.prompt = '먼저 추격을 따돌리세요'; else { G.prompt = `[E] ${WHO[d.who].name}와 이야기하기`; if (G.pressed.KeyE) { G.pressed.KeyE = false; G.startMission(i); } } } }

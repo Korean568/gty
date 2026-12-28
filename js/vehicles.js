@@ -120,7 +120,7 @@
   }
   const _se = G.setEdge; G.setEdge = (c, A, B, t) => { c.prevStop = c.stopAt; _se(c, A, B, t); c.stopAt.d = c.dir; };
   const TYPES = ['sedan', 'sedan', 'hatch', 'hatch', 'taxi', 'taxi', 'truck', 'bus', 'sport', 'scooter', 'sedan'];
-  G.spawnTraffic = (min, max) => { for (let k = 0; k < 14; k++) { const i = Math.floor(rnd(9)), j = Math.floor(rnd(9)), n = pick(G.neighbors(i, j)), t = rnd(15, 45), dx = n[0] - i, dz = n[1] - j, x = G.X(i) + dx * t - dz * lane, z = G.X(j) + dz * t + dx * lane, d = dist2(x, z, G.player.x, G.player.z); if (d < min || d > max || G.cars.some(c => dist2(c.x, c.z, x, z) < 11)) continue;
+  G.spawnTraffic = (min, max) => { for (let k = 0; k < 14; k++) { const i = Math.floor(rnd(9)), j = Math.floor(rnd(9)), n = pick(G.neighbors(i, j)), t = rnd(15, 45), dx = n[0] - i, dz = n[1] - j, x = G.X(i) + dx * t - dz * lane, z = G.X(j) + dz * t + dx * lane, d = dist2(x, z, G.player.x, G.player.z); if (d < min || d > max || G.cars.some(c => dist2(c.x, c.z, x, z) < 11) || G.inView(x, z, 190)) continue;
       const c = G.spawnCar(pick(TYPES), x, z, Math.atan2(dx, dz), { driver: 'ai', cruise: rnd(9.5, 14) }); if (c.type === 'scooter') { c.color = pick(COLORS); c.rider = G.look(); } G.setEdge(c, [i, j], n, t + 5); c.vx = dx * 8; c.vz = dz * 8; return c; } };
   G.stepCars = dt => {
     const P = G.player; for (const c of [...G.cars]) { if (c.driver === 'ai' && !c.dead) drive(c, dt); else if (!c.driver) { c.thr = 0; c.steer = 0; c.hand = false; } else if (c.driver === 'cop' || c.driver === 'ram') G.stepCop(c, dt); physics(c, dt); hitStatic(c); }
@@ -131,11 +131,13 @@
         if (p.fall > .3) return; const pl = hw - Math.abs(l), pf = hl - Math.abs(f); if (pl < pf) { const q = pl * Math.sign(l || 1); p.x += k * q; p.z -= s * q; } else { const q = pf * Math.sign(f || 1); p.x += s * q; p.z += k * q; } };
       for (const p of G.peds) each(p, false); if (!P.car) each(P, true); }
   };
+  // 화면에 보이는 자리인지 (건물 뒤는 안 보이는 것으로 친다). 보이는 곳에서는 차와 사람이 생기거나 사라지지 않게 한다
+  G.inView = (x, z, far) => { if (G.boot) return false; const dx = x - G.cam.x, dz = z - G.cam.z, d = Math.hypot(dx, dz); return d < 16 || d < far && dx * Math.sin(G.yaw) + dz * Math.cos(G.yaw) > d * .4 && G.solids.sees(G.cam.x, G.cam.z, x, z); };
   // 플레이어 주변에만 차를 유지한다
   let tick = 0; G.population = dt => {
     tick -= dt; if (tick > 0) return; tick = .35; const P = G.player, q = G.opt.density; let n = 0;
-    for (const c of [...G.cars]) { if (c === P.car || c.keep) continue; const d = dist2(c.x, c.z, P.x, P.z); if (c.driver === 'ai') { n++; if (d > 190 || (c.blocked > 14 && d > 45) || (Math.abs(c.h) > 0 && c.lost > 5)) { G.removeCar(c); n--; } } else if (!c.driver && d > 200) G.removeCar(c); }
-    for (let k = 0; k < 3 && n < 28 * q; k++, n++) G.spawnTraffic(G.boot ? 20 : 95, 175);
-    for (const s of G.parking) if (!s.used) { const d = dist2(s.x, s.z, P.x, P.z); if (d < 150 && (G.boot || d > 60)) { if (G.cars.some(c => dist2(c.x, c.z, s.x, s.z) < 6)) continue; s.used = true; const c = G.spawnCar(pick(['sedan', 'hatch', 'hatch', 'sport', 'truck', 'sedan', 'scooter']), s.x, s.z, s.h, { spot: s }); if (c.type === 'scooter') c.color = pick(COLORS); } }
+    for (const c of [...G.cars]) { if (c === P.car || c.keep) continue; const d = dist2(c.x, c.z, P.x, P.z); if (c.driver === 'ai') { n++; if (d > 225 || (d > 190 || c.blocked > 14 || c.lost > 5) && !G.inView(c.x, c.z, 190)) { G.removeCar(c); n--; } } else if (!c.driver && d > 200) G.removeCar(c); }
+    for (let k = 0; k < 3 && n < 28 * q; k++, n++) G.spawnTraffic(G.boot ? 20 : 95, G.boot ? 175 : 205);
+    for (const s of G.parking) if (!s.used) { const d = dist2(s.x, s.z, P.x, P.z); if (d < 150 && (G.boot || d > 60)) { if (G.cars.some(c => dist2(c.x, c.z, s.x, s.z) < 6) || G.inView(s.x, s.z, 190)) continue; s.used = true; const c = G.spawnCar(pick(['sedan', 'hatch', 'hatch', 'sport', 'truck', 'sedan', 'scooter']), s.x, s.z, s.h, { spot: s }); if (c.type === 'scooter') c.color = pick(COLORS); } }
   };
 })();

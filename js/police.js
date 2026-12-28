@@ -10,7 +10,7 @@
     if (W.level > 0) {
       for (const c of cops) if (!c.stun && !c.dead && dist2(c.x, c.z, P.x, P.z) < 50 && G.solids.sees(c.x, c.z, P.x, P.z)) W.seen = true; for (const o of G.peds) if (o.cop && dist2(o.x, o.z, P.x, P.z) < 40 && G.solids.sees(o.x, o.z, P.x, P.z)) W.seen = true;
       if (W.seen) { W.unseen = 0; W.lx = P.x; W.lz = P.z; } else { W.unseen += dt; if (W.unseen > 7) { W.level--; W.heat = W.level; W.unseen = 3; if (!W.level) { G.setWanted(0); G.toast('추격을 따돌렸어요!', 'good'); G.sfx('good', 0); if (G.mission && G.mission.onLost) G.mission.onLost(); } } }
-      W.cd -= dt; if (W.level && cops.length < COUNT[W.level] && W.cd <= 0) { W.cd = 2.2; for (let k = 0; k < 24; k++) { const i = Math.floor(rnd(9)), j = Math.floor(rnd(9)), x = G.X(i), z = G.X(j), d = dist2(x, z, W.lx, W.lz); if (d < 70 || d > 150 || G.cars.some(c => dist2(c.x, c.z, x, z) < 10)) continue; G.spawnCar('police', x, z, Math.atan2(W.lx - x, W.lz - z), { driver: 'cop', siren: true, stuckT: 0 }); break; } }
+      W.cd -= dt; if (W.level && cops.length < COUNT[W.level] && W.cd <= 0) { W.cd = 2.2; for (let k = 0; k < 24; k++) { const i = Math.floor(rnd(9)), j = Math.floor(rnd(9)), x = G.X(i), z = G.X(j), d = dist2(x, z, W.lx, W.lz); if (d < 70 || d > 150 || G.cars.some(c => dist2(c.x, c.z, x, z) < 10) || G.inView(x, z, 190)) continue; G.spawnCar('police', x, z, Math.atan2(W.lx - x, W.lz - z), { driver: 'cop', siren: true, stuckT: 0 }); break; } }
     } else W.heat = Math.max(0, W.heat - dt * .03);
     for (const c of cops) if (dist2(c.x, c.z, P.x, P.z) > 230) { if (c.officer) c.officer.dead = true; G.removeCar(c); }
     // 체포 게이지

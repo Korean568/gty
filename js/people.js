@@ -5,7 +5,7 @@
   G.look = () => { const l = Math.random() < .45; return { skin: pick(SKIN), hair: pick(HAIR), shirt: pick(SH), pants: pick(PT), long: l, size: rnd(.92, 1.05), sleeve: Math.random() < .5 ? pick(SH) : null }; };
   const CORNER = [[-25, -25], [25, -25], [25, 25], [-25, 25]];
   const solidBlock = (c, r) => c >= 0 && r >= 0 && c < 8 && r < 8 && c !== 4;
-  G.spawnPed = (min, max) => { for (let k = 0; k < 14; k++) { const c = pick([0, 1, 2, 3, 5, 6, 7]), r = Math.floor(rnd(8)), i = Math.floor(rnd(4)), t = rnd(1), [bx, bz] = G.blockCenter(c, r), a = CORNER[i], b = CORNER[(i + 1) % 4], x = bx + lerp(a[0], b[0], t), z = bz + lerp(a[1], b[1], t), d = dist2(x, z, G.player.x, G.player.z); if (d < min || d > max) continue;
+  G.spawnPed = (min, max) => { for (let k = 0; k < 14; k++) { const c = pick([0, 1, 2, 3, 5, 6, 7]), r = Math.floor(rnd(8)), i = Math.floor(rnd(4)), t = rnd(1), [bx, bz] = G.blockCenter(c, r), a = CORNER[i], b = CORNER[(i + 1) % 4], x = bx + lerp(a[0], b[0], t), z = bz + lerp(a[1], b[1], t), d = dist2(x, z, G.player.x, G.player.z); if (d < min || d > max || max < 1e6 && G.inView(x, z, 97)) continue;
     const p = { ...G.look(), x, z, y: .15, h: 0, vx: 0, vz: 0, vy: 0, sp: 0, phase: rnd(6), fall: 0, down: 0, c, r, i: (i + 1) % 4, turn: 1, walk: rnd(1.2, 1.9), flee: 0 }; G.peds.push(p); return p; } };
   G.knock = (p, vx, vz) => { if (p.safe > 0) return; p.down = p === G.player ? 1.5 : rnd(2.5, 4); p.vx = clamp(vx, -16, 16); p.vz = clamp(vz, -16, 16); p.vy = 4 + Math.min(4, Math.hypot(vx, vz) * .25); p.y += .1; p.h = Math.atan2(-vx, -vz); };
   G.scare = (p, x, z) => { if (p.cop || p.fall > .2) return; if (!p.flee && Math.random() < .3) G.say(p, pick(['꺅!', '도망쳐!', '으아아!', '여기 이상해요!'])); p.flee = rnd(4, 8); p.fx = x; p.fz = z; };
