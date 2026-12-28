@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가람 타운 이야기 (GTY)</title>
+<meta name="description" content="배달 기사 한누리가 되어 바닷가 도시 가람시를 달리는 3D 오픈월드 게임">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f2c14e'/><circle cx='16' cy='16' r='8' fill='%232fb8ac'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="flash"></div>
+<div id="says"></div>
+<div id="hud" hidden>
+  <div id="tl"><div id="area"></div><div class="row"><span id="money"></span><span id="gain"></span></div><div id="clock"></div></div>
+  <div id="tr"><div id="siren"></div><div id="hide"></div></div>
+  <div id="goalbox"><span id="goal"></span><b id="timer"></b><div id="mbar" hidden><small id="mbarname"></small><i><u id="mbarfill"></u></i></div></div>
+  <div id="banner"></div>
+  <div id="toasts"></div>
+  <div id="cross"></div>
+  <div id="grab" hidden>붙잡히는 중! 움직이세요<i><u id="grabbar"></u></i></div>
+  <div id="prompt" hidden></div>
+  <div id="talk" hidden><b id="who"></b><p id="line"></p><small>E 또는 클릭으로 넘기기</small></div>
+  <div id="bl">
+    <div id="radio"></div><div id="carname"></div>
+    <div id="carbox" hidden><b id="speed">0</b><small>km/h</small><label>차<i><u id="chp"></u></i></label><label>터보<i><u id="nit"></u></i></label></div>
+    <div id="hpbox"><label>체력<i><u id="hp"></u></i></label><label>페인트<i><u id="tank"></u></i></label></div>
+  </div>
+  <canvas id="mini" width="200" height="200"></canvas>
+  <div id="over"></div>
+</div>
+<section id="title">
+  <p class="tag">GTY</p>
+  <h1>가람 타운<br>이야기</h1>
+  <p class="sub">배달 기사 한누리, 사라진 시장 간판을 찾아 도시를 달린다</p>
+  <p id="touch">이 게임은 키보드와 마우스가 있는 컴퓨터에서 할 수 있어요.</p>
+  <button id="start">시작하기</button>
+  <dl><dt>W A S D</dt><dd>이동 · 운전</dd><dt>마우스</dt><dd>시점, 왼쪽 클릭은 페인트 총</dd><dt>E</dt><dd>타기 · 내리기 · 대화</dd><dt>Shift</dt><dd>달리기 · 터보</dd><dt>Space</dt><dd>점프 · 핸드브레이크</dd><dt>M / R / H</dt><dd>지도 / 라디오 / 경적</dd></dl>
+</section>
+<section id="pause" hidden>
+  <h2>잠깐 멈춤</h2><p id="stat"></p>
+  <label>그래픽 <select id="oq"><option value="0">가볍게</option><option value="1">보통</option><option value="2">예쁘게</option></select></label>
+  <label>마우스 빠르기 <input id="os" type="range" min=".3" max="2.5" step=".1"></label>
+  <label>효과음 <input id="ofx" type="range" min="0" max="1" step=".05"></label>
+  <label>라디오 <input id="omu" type="range" min="0" max="1" step=".05"></label>
+  <button id="again">계속하기</button><button id="reset" class="quiet">처음부터 다시 하기</button>
+</section>
+<section id="mapbox" hidden><canvas id="bigmap" width="1000" height="1000"></canvas><p><b style="background:#ff5f7e"></b>이야기 <b style="background:#ffd23f"></b>목표 <b style="background:#ffa94d"></b>어묵 가게 <b style="background:#3ddbd0"></b>세차 · 도색 <button id="mapclose">닫기 (M)</button></p></section>
+<section id="end" hidden><p class="tag">끝</p><h2>별빛시장에 다시 불이 켜졌다</h2><p>가짜 계약서가 밝혀지고 번쩍그룹은 물러났습니다.<br>간판은 제자리로, 누리는 다시 배달을 나섭니다.</p><button id="endgo">도시 더 돌아다니기</button></section>
+<div id="load">도시를 짓는 중…</div>
+<script src="lib/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/city.js"></script>
+<script src="js/models.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/people.js"></script>
+<script src="js/police.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
